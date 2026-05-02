@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FORTNITE CHAMPIONSHIP</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- PARTICLES BACKGROUND -->
+<div id="particles"></div>
+
+<!-- SCREEN: LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-bg"></div>
+  <div class="login-container">
+    <div class="logo-area">
+      <div class="logo-star">★</div>
+      <h1 class="logo-title">FORTNITE<br/><span>CHAMPIONSHIP</span></h1>
+      <p class="logo-sub">TABELA OFICIAL DE PONTUAÇÃO</p>
+    </div>
+    <div class="login-cards">
+      <button class="login-card player-card" onclick="enterAsPlayer()">
+        <div class="card-icon">🎮</div>
+        <div class="card-label">JOGADOR</div>
+        <div class="card-desc">Ver pontuações e classificação</div>
+        <div class="card-arrow">→</div>
+      </button>
+      <button class="login-card admin-card" onclick="showAdminLogin()">
+        <div class="card-icon">⚙️</div>
+        <div class="card-label">ADMINISTRADOR</div>
+        <div class="card-desc">Gerenciar campeonato e pontos</div>
+        <div class="card-arrow">→</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADMIN LOGIN -->
+<div id="modal-admin-login" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title">🔐 ACESSO ADMIN</div>
+    <p class="modal-subtitle">Digite a senha para continuar</p>
+    <input type="password" id="admin-password-input" class="fn-input" placeholder="Senha..." onkeydown="if(event.key==='Enter')checkAdminPass()"/>
+    <div id="admin-pass-error" class="error-msg" style="display:none">❌ Senha incorreta!</div>
+    <div class="modal-btns">
+      <button class="fn-btn fn-btn-cancel" onclick="closeAdminLogin()">CANCELAR</button>
+      <button class="fn-btn fn-btn-primary" onclick="checkAdminPass()">ENTRAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: MAIN DASHBOARD -->
+<div id="screen-main" class="screen" style="display:none">
+  <header class="fn-header">
+    <div class="header-left">
+      <span class="header-logo">⚡ FORTNITE CHAMP</span>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn active" onclick="showTab('tab-ranking')">🏆 RANKING</button>
+      <button class="nav-btn" onclick="showTab('tab-matches')" id="nav-matches">🎯 PARTIDAS</button>
+      <button class="nav-btn admin-only" onclick="showTab('tab-admin')" id="nav-admin" style="display:none">⚙️ ADMIN</button>
+    </nav>
+    <div class="header-right">
+      <span id="mode-badge" class="mode-badge"></span>
+      <span id="header-role" class="role-badge"></span>
+      <button class="fn-btn fn-btn-sm fn-btn-cancel" onclick="logout()">SAIR</button>
+    </div>
+  </header>
+
+  <!-- TAB: RANKING -->
+  <div id="tab-ranking" class="tab-content active">
+    <div class="section-header">
+      <h2>🏆 CLASSIFICAÇÃO GERAL</h2>
+      <div class="mode-selector-bar">
+        <button class="mode-pill active" onclick="setViewMode('Solo','No Build')" id="pill-solo-nobuild">Solo · No Build</button>
+        <button class="mode-pill" onclick="setViewMode('Solo','Build')" id="pill-solo-build">Solo · Build</button>
+        <button class="mode-pill" onclick="setViewMode('Duo','No Build')" id="pill-duo-nobuild">Duo · No Build</button>
+        <button class="mode-pill" onclick="setViewMode('Duo','Build')" id="pill-duo-build">Duo · Build</button>
+        <button class="mode-pill" onclick="setViewMode('Squads','No Build')" id="pill-squads-nobuild">Squads · No Build</button>
+        <button class="mode-pill" onclick="setViewMode('Squads','Build')" id="pill-squads-build">Squads · Build</button>
+      </div>
+    </div>
+    <div id="ranking-table-container"></div>
+  </div>
+
+  <!-- TAB: PARTIDAS -->
+  <div id="tab-matches" class="tab-content" style="display:none">
+    <div class="section-header">
+      <h2>🎯 HISTÓRICO DE PARTIDAS</h2>
+    </div>
+    <div id="matches-container"></div>
+  </div>
+
+  <!-- TAB: ADMIN -->
+  <div id="tab-admin" class="tab-content" style="display:none">
+    <div class="admin-grid">
+
+      <!-- CONFIG CAMPEONATO -->
+      <div class="admin-card-box">
+        <h3>⚙️ CONFIGURAR CAMPEONATO</h3>
+        <div class="form-row">
+          <label>Modo de Jogo</label>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="tog-solo" onclick="setMode('Solo')">SOLO</button>
+            <button class="toggle-btn" id="tog-duo" onclick="setMode('Duo')">DUO</button>
+            <button class="toggle-btn" id="tog-squads" onclick="setMode('Squads')">SQUADS</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Tipo de Build</label>
+          <div class="toggle-group">
+            <button class="toggle-btn active" id="tog-nobuild" onclick="setBuild('No Build')">NO BUILD</button>
+            <button class="toggle-btn" id="tog-build" onclick="setBuild('Build')">BUILD</button>
+          </div>
+        </div>
+        <div class="current-config-info" id="current-config-display"></div>
+      </div>
+
+      <!-- ADICIONAR JOGADOR -->
+      <div class="admin-card-box">
+        <h3>➕ ADICIONAR JOGADOR</h3>
+        <div class="form-row">
+          <label>Nome do Jogador</label>
+          <input type="text" id="new-player-name" class="fn-input" placeholder="Ex: xNinja99"/>
+        </div>
+        <div class="form-row">
+          <label>Modo</label>
+          <select id="new-player-mode" class="fn-select">
+            <option value="Solo">Solo</option>
+            <option value="Duo">Duo</option>
+            <option value="Squads">Squads</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Build</label>
+          <select id="new-player-build" class="fn-select">
+            <option value="No Build">No Build</option>
+            <option value="Build">Build</option>
+          </select>
+        </div>
+        <button class="fn-btn fn-btn-primary fn-btn-full" onclick="addPlayer()">ADICIONAR JOGADOR</button>
+      </div>
+
+      <!-- ADICIONAR PONTOS -->
+      <div class="admin-card-box">
+        <h3>🎯 REGISTRAR PARTIDA</h3>
+        <div class="form-row">
+          <label>Jogador</label>
+          <select id="points-player" class="fn-select"></select>
+        </div>
+        <div class="form-row">
+          <label>Eliminações</label>
+          <input type="number" id="points-kills" class="fn-input" placeholder="0" min="0"/>
+        </div>
+        <div class="form-row">
+          <label>Colocação</label>
+          <input type="number" id="points-placement" class="fn-input" placeholder="1" min="1" max="100"/>
+        </div>
+        <div class="points-preview" id="points-preview">Pontos: 0</div>
+        <button class="fn-btn fn-btn-primary fn-btn-full" onclick="addPoints()">REGISTRAR PARTIDA</button>
+      </div>
+
+      <!-- GERENCIAR JOGADORES -->
+      <div class="admin-card-box admin-card-wide">
+        <h3>👥 GERENCIAR JOGADORES</h3>
+        <div id="manage-players-list"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="toast" style="display:none"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
